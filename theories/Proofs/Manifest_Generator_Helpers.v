@@ -13,6 +13,7 @@ Fixpoint places' (t:Term) (ls:list Plc) : list Plc :=
   | lseq t1 t2 => places' t2 (places' t1 ls)
   | bseq ep t1 t2 => places' t2 (places' t1 ls)
   | bpar ep t1 t2 => places' t2 (places' t1 ls)
+  | prov t' => places' t' ls
   end.
   
 (* places p t -- enumerates places (includes duplicates) discovered in a given 
@@ -29,6 +30,7 @@ Fixpoint places_manset' (t:Term) (ls:manifest_set Plc) : manifest_set Plc :=
   | lseq t1 t2 => places_manset' t2 (places_manset' t1 ls)
   | bseq ep t1 t2 => places_manset' t2 (places_manset' t1 ls)
   | bpar ep t1 t2 => places_manset' t2 (places_manset' t1 ls)
+  | prov t' => places_manset' t' ls
   end.
   
 (* places_manset p t -- enumerates places (does NOT add duplicates) discovered in a given 
@@ -72,4 +74,5 @@ Fixpoint place_terms `{DecEq Plc} (t:Term) (tp:Plc) (p:Plc) : list Term :=
     | lseq t1 t2 => (place_terms t1 tp p) ++ (place_terms t2 tp p)
     | bseq ep t1 t2 => (place_terms t1 tp p) ++ (place_terms t2 tp p)
     | bpar ep t1 t2 => (place_terms t1 tp p) ++ (place_terms t2 tp p)
+    | prov t' => place_terms t' tp p
     end).

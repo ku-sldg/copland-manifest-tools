@@ -3,7 +3,7 @@
     attestation (manifest_generator) and appraisal (manifest_generator_app) scenarios. *)
 
 From RocqCandy Require Import All.
-From CoplandSpec Require Import Term_Defs.
+From CoplandSpec Require Import Term_Defs Prov_Elab.
 From CoplandManifestTools Require Import Manifest.
 
 Definition aspid_manifest_update (i:ASP_ID) (m:Manifest) : Manifest := 
@@ -108,17 +108,21 @@ Fixpoint manifest_generator' (G : GlobalContext) (p:Plc) (et : EvidenceT)
     e' <- manifest_generator' G p (proc_ev_path_left ep et) t1 e ;;
     e'' <- manifest_generator' G p (proc_ev_path_right ep et) t2 e ;;
     res e''
+  | prov _ => err errStr_prov_unelaborated
   end.
 
+(* [prov] blocks are elaborated first, as the CVM does at intake; the
+   built-in prov:* ids then appear in the generated manifests. *)
 Definition manifest_generator_terms (G : GlobalContext) (p:Plc) (ts:list Term) 
     : Result EnvironmentM string :=
   result_fold (fun t => fun env =>
-      et <- eval G p mt_evt t ;;
-      manifest_generator' G p et t env) e_empty ts.
+      let t' := prov_elab t in
+      et <- eval G p mt_evt t' ;;
+      manifest_generator' G p et t' env) e_empty ts.
 
 Definition manifest_generator (G : GlobalContext) (p : Plc) (t:Term) 
     : Result EnvironmentM string :=
-  manifest_generator' G p mt_evt t e_empty.
+  manifest_generator' G p mt_evt (prov_elab t) e_empty.
 
 Lemma manifest_generator_never_empty : forall G t p e et,
   manifest_generator' G p et t e <> res nil.
