@@ -66,7 +66,7 @@ Definition asp_manifest_update (G : GlobalContext) (e : EvidenceT)
   | SIG => res (aspid_manifest_update (sig_aspid) m)
   | HSH => res (aspid_manifest_update (hsh_aspid) m)
   | ENC p => res (aspid_manifest_update (enc_aspid) m)
-  | NULL => res m 
+  | NULL | CPY => res m 
   end.
 
 Definition manifest_update_env_res (p:Plc) (e:EnvironmentM) 
